@@ -26,10 +26,53 @@ const tasks: Task[] = [];
 
 let editingTaskId: string | null = null;
 
+const STORAGE_KEY = "task-tracker-tasks";
+
 
 // ========================================
 // Application logic
 // ========================================
+
+
+// Storage
+
+
+function saveTasks(): void {
+    try {
+        const json = JSON.stringify(tasks);
+
+        localStorage.setItem(STORAGE_KEY, json);
+    } catch (error) {
+        console.log("Could not save tasks:", error);
+    }
+}
+
+
+function loadTasks(): Task[] {
+    try {
+        const savedTasks = localStorage.getItem(STORAGE_KEY);
+
+        if (savedTasks === null) {
+            return [];
+        }
+
+        const parsedTasks: unknown = JSON.parse(savedTasks);
+
+        if (!Array.isArray(parsedTasks)) {
+            throw new Error("Stored tasks must be an array");
+        }
+
+        return parsedTasks;
+        
+    } catch (error) {
+        console.log("Could not load tasks: ", error);
+        return [];
+    }
+}
+
+
+
+
 
 function validateTask(
     title: string,
@@ -90,6 +133,8 @@ function addTask(
 
     tasks.push(task);
 
+    saveTasks();
+
     console.log(`Task added: ${task.title}`);
 
     return task;
@@ -136,6 +181,8 @@ function updateTask(
     task.priority = priority;
     task.estimatedMinutes = estimatedMinutes;
 
+    saveTasks();
+
     console.log(`Task updated: ${task.title}`);
 }
 
@@ -152,6 +199,8 @@ function updateTaskStatus(
     }
 
     task.status = status;
+
+    saveTasks();
 
     console.log(
         `Task status updated: ${task.title} (${status})`
@@ -180,6 +229,8 @@ function addSpentTime(
 
     task.spentMinutes += minutes;
 
+    saveTasks();
+
     console.log(
         `Added ${minutes} minutes to: ${task.title}`
     );
@@ -199,6 +250,8 @@ function removeTask(id: string): void {
     const removedTask = tasks[index];
 
     tasks.splice(index, 1);
+
+    saveTasks();
 
     console.log(`Task removed: ${removedTask.title}`);
 }
@@ -1272,66 +1325,9 @@ function initializeEvents(): void {
 // Application
 // ========================================
 
-// Create initial test data
-
-const firstTask = addTask(
-    "Learn TypeScript",
-    "high",
-    60,
-    "Practice TypeScript fundamentals"
-);
-
-const secondTask = addTask(
-    "Practice modern CSS",
-    "high",
-    90,
-    "Practice Flexbox and Grid"
-);
-
-const thirdTask = addTask(
-    "Learn Git",
-    "low",
-    30
-);
-
-const fourthTask = addTask(
-    "Update portfolio",
-    "medium",
-    120,
-    "Add recent projects to portfolio"
-);
 
 
-// Update initial test data
-
-if (firstTask) {
-    updateTaskStatus(
-        firstTask.id,
-        "completed"
-    );
-
-    addSpentTime(firstTask.id, 70);
-}
-
-if (secondTask) {
-    updateTaskStatus(
-        secondTask.id,
-        "in-progress"
-    );
-
-    addSpentTime(secondTask.id, 20);
-}
-
-if (thirdTask) {
-    addSpentTime(thirdTask.id, 15);
-}
-
-if (fourthTask) {
-    updateTaskStatus(
-        fourthTask.id,
-        "completed"
-    );
-}
+tasks.push(...loadTasks());
 
 
 // Initialize application
@@ -1339,6 +1335,114 @@ if (fourthTask) {
 initializeEvents();
 
 renderApp();
+
+
+
+/* function validateAge(age: number): void {
+    if (age < 0) {
+        throw new Error("Age cannot be negative!");
+    }
+
+    console.log("Valid age");
+}
+
+
+try {
+    validateAge(-5);
+} catch (error) {
+    console.error(error);
+}
+ */
+
+
+
+
+/* const invalidJson = '{"title": "Learn JSON"';
+ /* const invalidJson = '{"title":"Learn JSON"}'; */
+
+/* try {
+    const data = JSON.parse(invalidJson);
+
+    console.log(data);
+} catch (error) {
+    console.log("Could not parse JSON", error);
+} finally {
+    console.log("Finished");
+}
+
+console.log("Application continues here..."); 
+ */
+
+
+
+/*
+Egenskap	                localStorage	    sessionStorage
+Finns kvar vid omladdning	Ja	                Ja
+Finns normalt kvar när fliken stängs	Ja	    Nej
+Finns normalt kvar när webbläsaren stängs	Ja	Nej
+Lagrar värden som strängar	Ja	                Ja
+Kräver en server	        Nej	                Nej
+
+
+
+localStorage
+Key	        Value
+username	Peter
+theme	    dark
+
+
+*/
+
+
+
+/* const json = { "title": "Learn JSON" };
+
+const data = JSON.parse(json);
+
+ */
+/* 
+{
+    title: "Learn JSON",
+    priority: "high",
+    completed: false
+} */
+
+/* 
+{
+    "name": "Robert",
+    "age": 28,
+    "isActive": true
+} */
+
+/*
+Datatyp     Exempel
+string      "Learn TS"
+Number      42
+Boolean     true
+Null        null
+Object      {"name": "Peter"}
+Array       ["HTML", "CSS"]
+
+{
+    "name": "Peter",
+    "age": 52,
+    "isActive": true,
+    "phone": null,
+    "address": {
+        "city": "Nora",
+        "country": "Sweden"
+    },
+    "skills": [
+        "HTML",
+        "CSS",
+        "TypeScript"
+    ]
+}
+
+
+
+*/
+
 
 
 
