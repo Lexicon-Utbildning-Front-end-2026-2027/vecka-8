@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping List</title>
+  <script type="module" src="./dist/main.js"></script>
+</head>
+<body>
+  <h1>Shopping List</h1>
+
+  <form id="shopping-form">
+    <label for="item-name">Item name</label>
+    <input type="text" id="item-name" required>
+
+    <label for="item-quantity">Quantity</label>
+    <input type="number" id="item-quantity" required>
+
+    <button type="submit">Add item</button>
+  </form>
+
+  <button type="button" id="sortByNameButton">Sort by name</button>
+  <button id="sortByStatusButton">Sort by status</button>
+
+  <ul id="shopping-list"></ul>
+</body>
+</html>
